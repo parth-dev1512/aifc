@@ -96,7 +96,7 @@ export default function Footer() {
                   className="text-on-surface-variant hover:text-primary transition-colors font-label-lg"
                   href="/advisory_projects"
                 >
-                  Projects
+                  Advisory
                 </Link>
               </li>
               <li>
@@ -136,7 +136,7 @@ export default function Footer() {
             <h4 className="font-label-lg text-primary uppercase tracking-widest mb-8">
               Contact
             </h4>
-            <p className="text-on-surface-variant font-label-lg mb-4">
+            <p className="text-on-surface-variant font-label-lg mb-4 [overflow-wrap:anywhere]">
               impactfinance@ashoka.edu.in
             </p>
             <p className="text-on-surface-variant font-label-lg">
