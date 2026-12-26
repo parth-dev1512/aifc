@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { ADVISORY_EMAIL } from "@/app/advisory_projects/data";
 
 type Choice = { title: string; line: string };
 
@@ -156,18 +157,62 @@ const inputClass =
 
 const fullWidth = new Set(["textarea", "choice", "checkbox"]);
 
-// Front-end-only for now, like the other forms on the site: it walks through
-// the three steps and shows a confirmation, but does not send anything yet.
+// Answers are emailed to the Advisory inbox through FormSubmit
+// (formsubmit.co). The very first submission makes FormSubmit send an
+// activation email to that inbox; nothing arrives until someone clicks it.
+const ENDPOINT = `https://formsubmit.co/ajax/${ADVISORY_EMAIL}`;
+
+// Labels for the email, in the order the questions are asked.
+const LABELS: Record<string, string> = Object.fromEntries(
+  steps.flatMap((s) => s.fields.map((f) => [f.name, f.type === "checkbox" ? "Consent" : f.label])),
+);
+
 export default function EnquiryForm() {
   const formRef = useRef<HTMLFormElement>(null);
+  // Steps that are not on screen are disabled, so their fields drop out of
+  // the form data: keep each step's answers as the visitor moves on.
+  const answers = useRef<Record<string, string>>({});
   const [step, setStep] = useState(0);
   const [done, setDone] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState(false);
   const last = step === steps.length - 1;
 
-  function next(e: React.FormEvent<HTMLFormElement>) {
+  async function next(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (last) setDone(true);
-    else setStep(step + 1);
+    new FormData(e.currentTarget).forEach((v, k) => {
+      answers.current[k] = String(v);
+    });
+    if (!last) {
+      setStep(step + 1);
+      return;
+    }
+    setSending(true);
+    setError(false);
+    const body: Record<string, string> = {
+      _subject: `Advisory enquiry: ${answers.current.organisation ?? ""}`,
+      _template: "table",
+      _replyto: answers.current.email ?? "",
+      _honey: answers.current._honey ?? "",
+    };
+    for (const [k, label] of Object.entries(LABELS)) {
+      const v = answers.current[k];
+      if (v) body[label] = k === "consent" ? "Yes" : v;
+    }
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(body),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false || json.success === "false") throw new Error();
+      setDone(true);
+    } catch {
+      setError(true);
+    } finally {
+      setSending(false);
+    }
   }
 
   if (done) {
@@ -334,6 +379,19 @@ export default function EnquiryForm() {
         </fieldset>
       ))}
 
+      {/* Spam trap: hidden from people, filled in by bots. */}
+      <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+
+      {error && (
+        <p role="alert" className="mx-6 md:mx-8 mb-4 border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
+          Sorry, your enquiry could not be sent. Please try again, or email us at{" "}
+          <a href={`mailto:${ADVISORY_EMAIL}`} className="underline">
+            {ADVISORY_EMAIL}
+          </a>
+          .
+        </p>
+      )}
+
       <div className="border-t border-outline-variant px-6 md:px-8 py-5 flex items-center justify-between gap-4">
         <span className="text-xs text-on-surface-variant">
           Step {step + 1} of {steps.length}
@@ -350,9 +408,10 @@ export default function EnquiryForm() {
           )}
           <button
             type="submit"
-            className="bg-navy-brand text-white px-6 py-3 text-sm font-semibold hover:bg-ink transition-colors"
+            disabled={sending}
+            className="disabled:opacity-60 bg-navy-brand text-white px-6 py-3 text-sm font-semibold hover:bg-ink transition-colors"
           >
-            {last ? "Submit enquiry" : "Continue →"}
+            {last ? (sending ? "Sending…" : "Submit enquiry") : "Continue →"}
           </button>
         </div>
       </div>
