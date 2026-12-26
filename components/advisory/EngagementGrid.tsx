@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import type { Engagement, Status } from "@/app/advisory_projects/data";
+import ClientName from "./ClientName";
 
 const filters: ("All" | Status)[] = ["All", "Ongoing", "Completed", "Newly onboarded"];
 
@@ -67,7 +68,9 @@ export default function EngagementGrid({
                 {e.status}
               </span>
             </div>
-            <h3 className="font-display text-2xl text-ink mb-3">{e.name}</h3>
+            <h3 className="font-display text-2xl text-ink mb-3">
+              <ClientName name={e.name} url={e.url} />
+            </h3>
             <p className="text-sm text-on-surface-variant leading-relaxed mb-6">
               {e.summary}
             </p>

@@ -8,6 +8,8 @@ export type Status = "Ongoing" | "Completed" | "Newly onboarded";
 export type Engagement = {
   code: string;
   name: string;
+  /** Client's own website; the name links to it wherever it appears. */
+  url?: string;
   sector: string;
   status: Status;
   summary: string;
@@ -33,6 +35,7 @@ export const engagements: Engagement[] = [
   {
     code: "HEC",
     name: "Himalayan Eco Tourism",
+    url: "https://www.himalayanecotourism.com",
     sector: "Community tourism",
     status: "Ongoing",
     summary:
@@ -62,21 +65,36 @@ export const engagements: Engagement[] = [
     practice: "Investment Readiness",
     map: { side: "sell", capital: "impact", x: 30, y: 72, reusable: true },
     capitalLabel: "Impact investing",
-    detail: "[Description to be confirmed.]",
-    frameworks: ["[To be confirmed]"],
+    detail:
+      "Kkhavo sources GI-tagged Kala Namak rice directly from farming families in the Terai. This engagement will examine how its procurement model affects farmer incomes, and prepare the evidence and financial case the business needs to approach investors.",
+    frameworks: [
+      "Value chain analysis from farmgate to consumer",
+      "Farmer income baseline using IRIS+ agriculture metrics",
+      "Impact thesis structured on the five dimensions of impact",
+      "Direct-to-consumer unit economics",
+      "Agri-food and rural livelihoods investor landscape",
+    ],
   },
   {
     code: "DLX",
     name: "Deluxe Recycling India",
+    url: "https://ecolinkindia.com",
     sector: "Circular economy",
     status: "Completed",
     summary:
       "Designing a blended capital stack for recovery infrastructure, including an assessment of revenue from Extended Producer Responsibility credits.",
     practice: "Capital Structuring",
     map: { side: "sell", capital: "innovative", x: 40, y: 18, reusable: true },
-    capitalLabel: "Innovative finance",
-    detail: "[Description to be confirmed.]",
-    frameworks: ["[To be confirmed]"],
+    capitalLabel: "Blended finance",
+    detail:
+      "Deluxe Recycling India needed a funding structure for capital-intensive recovery infrastructure. We assessed how grant, concessional debt and equity could be combined, and how revenue from Extended Producer Responsibility credits could support the structure.",
+    frameworks: [
+      "Capital stack analysis across grant, concessional debt and equity",
+      "EPR credit revenue under the Plastic Waste Management Rules",
+      "Unit economics per tonne processed",
+      "Circular-economy outcome metrics aligned to SDG target 12.5",
+      "Climate and circular-economy investor mapping",
+    ],
   },
   {
     code: "KUB",
@@ -87,9 +105,17 @@ export const engagements: Engagement[] = [
       "An implementation and scale-up strategy for a low-cost cryotherapy training programme for early-stage breast cancer in India.",
     practice: "Implementation and Scale",
     map: { side: "sell", capital: "innovative", x: 50, y: 48, reusable: false },
-    capitalLabel: "Innovative finance",
-    detail: "[Description to be confirmed.]",
-    frameworks: ["[To be confirmed]"],
+    capitalLabel: "Concessional and programme funding",
+    detail:
+      "Kubanda Cryotherapy is introducing a simulation-based training programme in ultrasound-guided cryotherapy for early-stage breast cancer in India. We are developing its implementation and scale-up strategy, and the scope has since been extended to further cancer-care work.",
+    frameworks: [
+      "Healthcare and regulatory landscape analysis",
+      "Stakeholder mapping across government, hospitals and CHCs",
+      "Training site selection scorecard",
+      "Implementation roadmap with RACI ownership",
+      "Risk register for approvals, logistics and recruitment",
+      "Evaluation framework using RE-AIM and the Kirkpatrick model",
+    ],
   },
   {
     code: "SSF",
@@ -100,9 +126,16 @@ export const engagements: Engagement[] = [
       "An outcome measurement framework across four programme areas, built to support CSR and outcomes-linked funding applications.",
     practice: "Impact Measurement",
     map: { side: "sell", capital: "innovative", x: 45, y: 72, reusable: true },
-    capitalLabel: "Innovative finance",
-    detail: "[Description to be confirmed.]",
-    frameworks: ["[To be confirmed]"],
+    capitalLabel: "Outcomes-based and CSR funding",
+    detail:
+      "Spread Smile Foundation runs four programme areas without a common measurement baseline. We designed an outcome measurement framework to support its applications for CSR and outcomes-linked funding.",
+    frameworks: [
+      "Theory of Change for each programme area",
+      "Results framework with outcome indicators",
+      "Baseline data collection design",
+      "Forecast Social Return on Investment",
+      "CSR eligibility review under Schedule VII of the Companies Act, 2013",
+    ],
   },
   {
     code: "RCB",
@@ -113,28 +146,31 @@ export const engagements: Engagement[] = [
       "A framework to evaluate, prioritise and allocate resources across social-impact initiatives, with donor, membership and publication strategy.",
     practice: "Portfolio Strategy",
     map: { side: "buy", capital: "innovative", x: 50, y: 30, reusable: true },
-    capitalLabel: "Innovative finance",
-    detail: "[Description to be confirmed.]",
-    frameworks: ["[To be confirmed]"],
+    capitalLabel: "Philanthropic capital",
+    detail:
+      "The Rotary Club of Bombay supports a wide portfolio of social-impact initiatives. We are developing a framework to evaluate, prioritise and allocate the Club's resources across them, alongside work on donor retention, membership growth and a publication showcasing the Club's impact.",
+    frameworks: [
+      "Multi-criteria framework for prioritising initiatives",
+      "Cost per outcome comparison across initiatives",
+      "Donor retention and sponsorship strategy",
+      "Membership growth and partnership development",
+      "Impact publication design",
+      "Digital records systems for institutional scale",
+    ],
   },
   {
     code: "SPT",
-    name: "Sparsha Trust",
-    sector: "To be confirmed",
+    name: "Sparsha Charitable Trust",
+    sector: "Education and community development",
     status: "Newly onboarded",
     summary: "Engagement scope is being agreed with the Trust.",
-    practice: "Practice area to be confirmed",
-  },
-  {
-    code: "CAI",
-    name: "Catalyst AI",
-    sector: "Technology",
-    status: "Newly onboarded",
-    // TODO: replace with the one-line description agreed with the client.
-    summary: "[One-line description of the engagement, to be confirmed with the client.]",
-    practice: "Practice area to be confirmed",
+    practice: "Being scoped",
   },
 ];
+
+/** Shown in the map box for engagements without a published case study. */
+export const CASE_STUDY_NOTE =
+  "A full case study will be published once the engagement is complete and the client has approved it.";
 
 export const practiceAreas = [
   {
@@ -254,27 +290,27 @@ export const faqs = [
   {
     id: "who",
     title: "Who will work on our project?",
-    body: "[Answer to be confirmed.]",
+    body: "A team of AIFC analysts, led by an engagement lead who will be your main point of contact. All work is reviewed by our Advisory directors before it is shared with you.",
   },
   {
     id: "orgs",
     title: "What kinds of organisations do you work with?",
-    body: "[Answer to be confirmed.]",
+    body: "We work with social enterprises and early-stage businesses, foundations and trusts, NGOs, health and social programmes, civic and membership organisations, and corporate CSR teams. We do not take on engagements for investment funds; that work is handled by RISE Capital.",
   },
   {
     id: "length",
     title: "How long does an engagement take?",
-    body: "[Answer to be confirmed.]",
+    body: "This depends on the question we are asked to answer. The timeline, deliverables and team are agreed in a written scoping letter before any work begins, and most engagements run across one academic term.",
   },
   {
     id: "data",
     title: "How will our information be handled?",
-    body: "[Answer to be confirmed.]",
+    body: "Information you share is used only for the engagement. We are happy to sign a non-disclosure agreement, and nothing about the engagement is published without your written approval.",
   },
   {
     id: "after",
     title: "What happens after we submit an enquiry?",
-    body: "[Answer to be confirmed.]",
+    body: "Our Advisory directors review each enquiry and will write to you to arrange a scoping conversation, or, if the project falls outside our areas of work, to suggest where else you might find support.",
   },
 ];
 

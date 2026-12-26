@@ -1,22 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState } from "react";
+
+type Choice = { title: string; line: string };
 
 type Field = {
   name: string;
   label: string;
-  type?: "text" | "email" | "tel" | "url" | "select" | "textarea";
+  type?: "text" | "email" | "tel" | "url" | "select" | "textarea" | "choice" | "checkbox";
   placeholder?: string;
-  defaultValue?: string;
   required?: boolean;
   options?: string[];
+  /** Option cards for type "choice"; the first one is selected by default. */
+  choices?: Choice[];
   wide?: boolean;
 };
 
 type Step = { title: string; heading: string; intro?: string; fields: Field[] };
 
-// Only step 1 is shown in the design; the questions for steps 2 and 3, and
-// the dropdown options, are still to be confirmed.
+// The step 1 dropdown options are still to be confirmed.
 const TBC_OPTIONS = ["[Options to be confirmed]"];
 
 const steps: Step[] = [
@@ -36,20 +39,82 @@ const steps: Step[] = [
   },
   {
     title: "Question",
-    heading: "Question",
-    intro: "[Questions for this step to be confirmed.]",
-    fields: [],
+    heading: "Your question",
+    intro:
+      "Choose the option that best describes what you need. We will refine the scope with you during the scoping conversation.",
+    fields: [
+      {
+        name: "need",
+        label: "What you need",
+        type: "choice",
+        choices: [
+          { title: "Raise capital", line: "Become ready for impact investors or lenders." },
+          { title: "Structure funding", line: "Combine grant, debt and equity for one asset." },
+          { title: "Decide what to fund", line: "Choose which of your own programmes to back." },
+          { title: "Measure impact", line: "Build the evidence funders ask for." },
+          { title: "Implement and scale", line: "Take a proven model to new sites." },
+          { title: "Not sure yet", line: "Describe the problem and we will place it." },
+        ],
+      },
+      {
+        name: "problem",
+        label: "Describe the problem",
+        type: "textarea",
+        required: true,
+        placeholder: "What decision does this work need to inform, and who will make it?",
+      },
+      {
+        name: "timing",
+        label: "When do you need it?",
+        type: "select",
+        options: ["Within a month", "One to three months", "Three to six months", "Flexible"],
+      },
+      {
+        name: "funderAsked",
+        label: "Has a funder or investor asked for this?",
+        type: "select",
+        options: ["Yes", "Not yet, but we expect it", "No"],
+      },
+    ],
   },
   {
     title: "Details",
-    heading: "Details",
-    intro: "[Questions for this step to be confirmed.]",
-    fields: [],
+    heading: "Your details",
+    intro: "The person we should speak to about this mandate.",
+    fields: [
+      { name: "name", label: "Full name", required: true },
+      { name: "role", label: "Role", required: true },
+      { name: "email", label: "Email", type: "email", required: true },
+      { name: "phone", label: "Phone", type: "tel" },
+      {
+        name: "source",
+        label: "How did you hear about AIFC Advisory?",
+        type: "select",
+        wide: true,
+        options: [
+          "Referral from a past client",
+          "Ashoka University faculty or staff",
+          "An AIFC member",
+          "An event",
+          "LinkedIn or the web",
+          "Other",
+        ],
+      },
+      {
+        name: "consent",
+        label:
+          "I agree that AIFC may contact me about this enquiry. Information shared here is used only to assess it.",
+        type: "checkbox",
+        required: true,
+      },
+    ],
   },
 ];
 
 const inputClass =
   "w-full border border-outline-variant bg-white px-3 py-2.5 text-sm focus:border-navy-brand focus:ring-0";
+
+const fullWidth = new Set(["textarea", "choice", "checkbox"]);
 
 // Front-end-only for now, like the other forms on the site: it walks through
 // the three steps and shows a confirmation, but does not send anything yet.
@@ -71,9 +136,28 @@ export default function EnquiryForm() {
         <span className="material-symbols-outlined text-4xl text-forest-brand mb-4 block">
           check_circle
         </span>
-        <p className="text-on-surface-variant leading-relaxed max-w-xl">
-          [Confirmation message to be confirmed.]
+        <h2 className="font-display text-3xl text-ink mb-4">
+          Thank you for your enquiry.
+        </h2>
+        <p className="text-on-surface-variant leading-relaxed max-w-xl mb-8">
+          Thank you. The Advisory directors will review it and write to you at
+          the address you gave, either with an invitation to a scoping call or
+          with a referral.
         </p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            href="/advisory_projects"
+            className="bg-navy-brand text-white px-6 py-3 text-sm font-semibold hover:bg-ink transition-colors"
+          >
+            Back to Advisory
+          </Link>
+          <Link
+            href="/advisory_projects#how-we-work"
+            className="border border-navy-brand text-navy-brand px-6 py-3 text-sm font-semibold"
+          >
+            How we work
+          </Link>
+        </div>
       </div>
     );
   }
@@ -120,45 +204,89 @@ export default function EnquiryForm() {
             {s.fields.map((f) => (
               <div
                 key={f.name}
-                className={f.wide || f.type === "textarea" ? "md:col-span-3" : ""}
+                className={f.wide || fullWidth.has(f.type ?? "") ? "md:col-span-3" : ""}
               >
-                <label htmlFor={f.name} className="block text-sm font-semibold text-ink mb-1.5">
-                  {f.label}
-                  {f.required && " *"}
-                </label>
-                {f.type === "select" ? (
-                  <select
-                    id={f.name}
-                    name={f.name}
-                    required={f.required}
-                    defaultValue=""
-                    className={inputClass}
+                {f.type === "choice" ? (
+                  <div
+                    role="radiogroup"
+                    aria-label={f.label}
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"
                   >
-                    <option value="" disabled>
-                      Select
-                    </option>
-                    {f.options?.map((o) => (
-                      <option key={o}>{o}</option>
+                    {f.choices?.map((c, k) => (
+                      <label
+                        key={c.title}
+                        className="relative block cursor-pointer border border-outline-variant p-4 hover:border-navy-brand has-[:checked]:border-navy-brand has-[:checked]:bg-cream has-[:checked]:ring-1 has-[:checked]:ring-navy-brand"
+                      >
+                        <input
+                          type="radio"
+                          name={f.name}
+                          value={c.title}
+                          defaultChecked={k === 0}
+                          className="sr-only"
+                        />
+                        <span className="block text-sm font-semibold text-ink mb-1">
+                          {c.title}
+                        </span>
+                        <span className="block text-xs text-on-surface-variant leading-relaxed">
+                          {c.line}
+                        </span>
+                      </label>
                     ))}
-                  </select>
-                ) : f.type === "textarea" ? (
-                  <textarea
-                    id={f.name}
-                    name={f.name}
-                    required={f.required}
-                    rows={4}
-                    className={inputClass}
-                  />
+                  </div>
+                ) : f.type === "checkbox" ? (
+                  <label className="flex items-start gap-3 text-sm text-ink cursor-pointer">
+                    <input
+                      type="checkbox"
+                      name={f.name}
+                      required={f.required}
+                      className="mt-0.5 border-outline-variant text-navy-brand focus:ring-navy-brand"
+                    />
+                    <span>
+                      {f.label}
+                      {f.required && " *"}
+                    </span>
+                  </label>
                 ) : (
-                  <input
-                    id={f.name}
-                    name={f.name}
-                    type={f.type ?? "text"}
-                    required={f.required}
-                    placeholder={f.placeholder}
-                    defaultValue={f.defaultValue}
-                    className={inputClass}
-                  />
+                  <>
+                    <label htmlFor={f.name} className="block text-sm font-semibold text-ink mb-1.5">
+                      {f.label}
+                      {f.required && " *"}
+                    </label>
+                    {f.type === "select" ? (
+                      <select
+                        id={f.name}
+                        name={f.name}
+                        required={f.required}
+                        defaultValue=""
+                        className={inputClass}
+                      >
+                        <option value="" disabled>
+                          Select
+                        </option>
+                        {f.options?.map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
+                      </select>
+                    ) : f.type === "textarea" ? (
+                      <textarea
+                        id={f.name}
+                        name={f.name}
+                        required={f.required}
+                        placeholder={f.placeholder}
+                        rows={4}
+                        className={inputClass}
+                      />
+                    ) : (
+                      <input
+                        id={f.name}
+                        name={f.name}
+                        type={f.type ?? "text"}
+                        required={f.required}
+                        placeholder={f.placeholder}
+                        className={inputClass}
+                      />
+                    )}
+                  </>
                 )}
               </div>
             ))}
@@ -177,7 +305,7 @@ export default function EnquiryForm() {
               onClick={() => setStep(step - 1)}
               className="border border-navy-brand text-navy-brand px-5 py-3 text-sm font-semibold"
             >
-              ← Back
+              Back
             </button>
           )}
           <button

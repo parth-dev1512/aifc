@@ -33,8 +33,6 @@ const pillars = [
     n: "03",
     title: "Our Analysts",
     body: "Ashokans selected through a competitive process and trained in impact measurement and financial modelling before they join a client team.",
-    cta: "Meet the team",
-    href: "/members",
   },
 ];
 
@@ -158,12 +156,14 @@ export default function Page() {
                 <p className="text-sm text-on-surface-variant leading-relaxed mb-6">
                   {p.body}
                 </p>
-                <Link
-                  href={p.href}
-                  className="mt-auto self-start border border-navy-brand text-navy-brand px-4 py-2 text-sm font-semibold hover:bg-navy-brand hover:text-white transition-colors"
-                >
-                  {p.cta}
-                </Link>
+                {p.cta && p.href && (
+                  <Link
+                    href={p.href}
+                    className="mt-auto self-start border border-navy-brand text-navy-brand px-4 py-2 text-sm font-semibold hover:bg-navy-brand hover:text-white transition-colors"
+                  >
+                    {p.cta}
+                  </Link>
+                )}
               </div>
             ))}
           </div>
@@ -296,7 +296,9 @@ export default function Page() {
         </section>
 
         {/* Process */}
-        <section className="px-container-padding max-w-container-max mx-auto pb-20 md:pb-24">
+        <section
+          id="how-we-work"
+          className="scroll-mt-24 px-container-padding max-w-container-max mx-auto pb-20 md:pb-24">
           <span className="adv-eyebrow block mb-4">How an engagement works</span>
           <h2 className="adv-heading text-3xl md:text-5xl max-w-2xl mb-12">
             From first conversation to final presentation
@@ -333,6 +335,7 @@ export default function Page() {
             {faqs.map((f, i) => (
               <details
                 key={f.id}
+                name="faq"
                 open={i === 0}
                 className="group border-b border-outline-variant"
               >

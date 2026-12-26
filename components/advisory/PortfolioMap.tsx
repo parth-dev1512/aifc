@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import type { Capital, Engagement, Side } from "@/app/advisory_projects/data";
+import {
+  CASE_STUDY_NOTE,
+  type Capital,
+  type Engagement,
+  type Side,
+} from "@/app/advisory_projects/data";
+import ClientName from "./ClientName";
 
 type Filter = "all" | Side;
 
@@ -172,7 +178,7 @@ export default function PortfolioMap({
             </span>
           </div>
           <h3 className="font-display text-3xl leading-tight mb-4">
-            {current.name}
+            <ClientName name={current.name} url={current.url} />
           </h3>
           <p className="text-sm text-white/75 leading-relaxed mb-6">
             {current.detail}
@@ -204,13 +210,17 @@ export default function PortfolioMap({
               </li>
             ))}
           </ul>
-          {current.caseStudy && (
+          {current.caseStudy ? (
             <Link
               href={current.caseStudy}
               className="mt-auto flex items-center justify-between bg-gold-brand text-ink px-5 py-3 text-sm font-semibold hover:brightness-95 transition"
             >
               Read the case study <span aria-hidden="true">→</span>
             </Link>
+          ) : (
+            <p className="mt-auto border-t border-white/15 pt-5 text-xs text-white/60 leading-relaxed">
+              {CASE_STUDY_NOTE}
+            </p>
           )}
         </aside>
       </div>
