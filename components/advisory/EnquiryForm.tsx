@@ -19,8 +19,6 @@ type Field = {
 
 type Step = { title: string; heading: string; intro?: string; fields: Field[] };
 
-// The step 1 dropdown options are still to be confirmed.
-const TBC_OPTIONS = ["[Options to be confirmed]"];
 
 const steps: Step[] = [
   {
@@ -31,9 +29,51 @@ const steps: Step[] = [
     fields: [
       { name: "organisation", label: "Organisation name", required: true },
       { name: "website", label: "Website", type: "url", placeholder: "https://" },
-      { name: "orgType", label: "Organisation type", type: "select", required: true, options: TBC_OPTIONS },
-      { name: "sector", label: "Sector", type: "select", required: true, options: TBC_OPTIONS },
-      { name: "revenue", label: "Annual revenue or budget", type: "select", options: TBC_OPTIONS },
+      {
+        name: "orgType",
+        label: "Organisation type",
+        type: "select",
+        required: true,
+        options: [
+          "Social enterprise",
+          "For-profit enterprise or firm",
+          "Foundation or trust",
+          "NGO or non-profit",
+          "Health or social programme",
+          "Civic or membership body",
+          "Corporate CSR or ESG team",
+          "Other",
+        ],
+      },
+      {
+        name: "sector",
+        label: "Sector",
+        type: "select",
+        required: true,
+        options: [
+          "Climate and energy",
+          "Circular economy and waste",
+          "Agriculture and food",
+          "Health",
+          "Education",
+          "Livelihoods and financial inclusion",
+          "Tourism and heritage",
+          "Technology",
+          "Other",
+        ],
+      },
+      {
+        name: "revenue",
+        label: "Annual revenue or budget",
+        type: "select",
+        options: [
+          "Pre-revenue",
+          "Below ₹1 crore",
+          "₹1 crore to ₹10 crore",
+          "Above ₹10 crore",
+          "Prefer not to say",
+        ],
+      },
       { name: "location", label: "Where you operate", placeholder: "City, state or region" },
     ],
   },
