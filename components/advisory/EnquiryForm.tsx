@@ -160,7 +160,7 @@ const fullWidth = new Set(["textarea", "choice", "checkbox"]);
 // Answers are emailed to the Advisory inbox through Web3Forms
 // (web3forms.com). The access key below is tied to that inbox. It is meant
 // to sit in the page, so it is safe to publish.
-const WEB3FORMS_KEY = "PASTE_ACCESS_KEY_HERE";
+const WEB3FORMS_KEY = "b33d4c1d-2073-4a81-a735-774fac046ad0";
 const ENDPOINT = "https://api.web3forms.com/submit";
 
 // Labels for the email, in the order the questions are asked.
