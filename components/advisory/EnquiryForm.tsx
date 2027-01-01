@@ -157,10 +157,11 @@ const inputClass =
 
 const fullWidth = new Set(["textarea", "choice", "checkbox"]);
 
-// Answers are emailed to the Advisory inbox through FormSubmit
-// (formsubmit.co). The very first submission makes FormSubmit send an
-// activation email to that inbox; nothing arrives until someone clicks it.
-const ENDPOINT = `https://formsubmit.co/ajax/${ADVISORY_EMAIL}`;
+// Answers are emailed to the Advisory inbox through Web3Forms
+// (web3forms.com). The access key below is tied to that inbox. It is meant
+// to sit in the page, so it is safe to publish.
+const WEB3FORMS_KEY = "b33d4c1d-2073-4a81-a735-774fac046ad0";
+const ENDPOINT = "https://api.web3forms.com/submit";
 
 // Labels for the email, in the order the questions are asked.
 const LABELS: Record<string, string> = Object.fromEntries(
@@ -190,10 +191,11 @@ export default function EnquiryForm() {
     setSending(true);
     setError(false);
     const body: Record<string, string> = {
-      _subject: `Advisory enquiry: ${answers.current.organisation ?? ""}`,
-      _template: "table",
-      _replyto: answers.current.email ?? "",
-      _honey: answers.current._honey ?? "",
+      access_key: WEB3FORMS_KEY,
+      subject: `Advisory enquiry: ${answers.current.organisation ?? ""}`,
+      from_name: "AIFC website",
+      replyto: answers.current.email ?? "",
+      botcheck: answers.current.botcheck ?? "",
     };
     for (const [k, label] of Object.entries(LABELS)) {
       const v = answers.current[k];
@@ -206,7 +208,7 @@ export default function EnquiryForm() {
         body: JSON.stringify(body),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok || json.success === false || json.success === "false") throw new Error();
+      if (!res.ok || json.success !== true) throw new Error();
       setDone(true);
     } catch {
       setError(true);
@@ -380,7 +382,7 @@ export default function EnquiryForm() {
       ))}
 
       {/* Spam trap: hidden from people, filled in by bots. */}
-      <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+      <input type="checkbox" name="botcheck" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
       {error && (
         <p role="alert" className="mx-6 md:mx-8 mb-4 border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-800">
